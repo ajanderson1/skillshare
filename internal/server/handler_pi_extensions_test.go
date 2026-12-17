@@ -282,6 +282,29 @@ func TestPiExtensionsAPINamedProjectInheritsGlobalPluginName(t *testing.T) {
 	}
 }
 
+func TestPiExtensionsAPINamedProjectLocalOwner(t *testing.T) {
+	s, pkg := newPiExtensionsServer(t, "0.99.2")
+	root := s.cfg.Targets["acme@pi"].ProjectRoot()
+	writeFiles(t, os.Getenv("PI_CODING_AGENT_DIR"), map[string]string{"settings.json": `{}`})
+	writeFiles(t, filepath.Join(root, ".pi"), map[string]string{"settings.json": `{"packages":["` + pkg + `"]}`})
+	service := s.pluginService()
+	service.ConfigPath, service.ProjectRoot = config.ProjectConfigPath(root), root
+	writeFiles(t, filepath.Dir(service.ConfigPath), map[string]string{"config.yaml": "targets: [pi]\n"})
+	req := plugin.Request{Action: "import", Name: "project-tools", From: "pi", Plugin: pkg}
+	plan, err := service.Preview(t.Context(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.Apply(t.Context(), req, plan.Revision); err != nil {
+		t.Fatal(err)
+	}
+	w := piRequest(t, s, http.MethodGet, "/api/targets/acme@pi/pi-extensions", "")
+	view := decodePi[plugin.PiExtensionsView](t, w)
+	if w.Code != http.StatusOK || len(view.Packages) != 1 || view.Packages[0].ManagedBy != "project-tools" {
+		t.Fatalf("project package: %d %s", w.Code, w.Body.String())
+	}
+}
+
 // A project change is saved to the project's .pi/settings.json only: the global
 // settings stay byte for byte, the apply is logged under the project target, and
 // the project's revision is refused by the global target.

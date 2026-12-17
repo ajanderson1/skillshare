@@ -28,6 +28,7 @@ func (s *Server) piExtensionsService(w http.ResponseWriter, name string) (*plugi
 		if _, tool, _ := config.SplitProjectTarget(name); tool == "pi" {
 			service.GlobalConfigPath = service.ConfigPath // Inherited packages belong to the global Pi store.
 			service.ProjectRoot, service.Accounts, target = tc.ProjectRoot(), nil, "pi"
+			service.ConfigPath = config.ProjectConfigPath(service.ProjectRoot)
 		} else {
 			found = false
 		}
