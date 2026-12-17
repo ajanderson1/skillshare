@@ -371,6 +371,7 @@ func (s *Service) preview(ctx context.Context, r Request, cleanup *ompRemoval) (
 			if len(addTargets) == 0 {
 				// Only record the package; Agents are bound later from the same source.
 				change := Change{Name: name, Action: "record", Components: c.Components, Message: "Add to Skillshare only; choose Agents later.", Binding: Binding{Source: discovered.Source, SourceRef: discovered.SourceRef, Plugin: c.Name, Entry: r.Entry, Version: c.Version}}
+				change.piPackage = slices.Contains(c.Targets, "pi") && !slices.ContainsFunc(c.Targets, func(t string) bool { return t != "pi" && t != "omp" })
 				if slices.Contains(c.Targets, "codex") {
 					change.Logo = c.TargetInfo["codex"].Logo
 				}

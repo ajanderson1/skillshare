@@ -93,6 +93,7 @@ export interface NativePlugin {
   importable?: boolean;
 }
 export interface PluginPackage {
+  piPackage?: boolean;
   version?: string;
   source?: string;
   sourceRef?: string;

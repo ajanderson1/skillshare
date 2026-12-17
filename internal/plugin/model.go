@@ -53,6 +53,7 @@ type Binding struct {
 // Source, SourceRef, Plugin and Entry keep a package managed while no Agent is bound,
 // so Agents can be bound later from the same source and the dashboard can still show its version.
 type Package struct {
+	PiPackage bool               `json:"piPackage,omitempty" yaml:"-"`
 	Version   string             `json:"version,omitempty" yaml:"version,omitempty"`
 	Source    string             `json:"source,omitempty" yaml:"source,omitempty"`
 	SourceRef string             `json:"sourceRef,omitempty" yaml:"source_ref,omitempty"`
@@ -283,6 +284,7 @@ type Change struct {
 
 	Guidance       bool `json:"guidance,omitempty"`
 	sourceVersion  *string
+	piPackage      bool
 	PreservedKeys  []string `json:"preservedKeys,omitempty"`
 	recipe         *declaration
 	piRecord       []byte

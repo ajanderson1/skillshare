@@ -1246,7 +1246,8 @@ describe('plugins flow rules', () => {
   it('calls a package Pi installs itself, bound only to Pi targets, a Pi package', () => {
     expect(
       ['demo', 'driver', 'powers', 'unbound', 'gone'].filter(piPackageTest(inventory)),
-    ).toEqual(['driver']);
+    ).toEqual(['driver', 'powers']);
+    expect(piPackageTest({ ...inventory, packages: { catalog: { bindings: {}, piPackage: true } } })('catalog')).toBe(true);
   });
   it('counts an npm: package an Oh My Pi account installs as a Pi package', () => {
     const accounts: PluginInventory = {

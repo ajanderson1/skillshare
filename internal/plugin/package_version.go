@@ -2,8 +2,9 @@ package plugin
 
 // packageVersion is private reviewed metadata for a package's default source.
 type packageVersion struct {
-	Intent  string `json:"intent"`
-	Version string `json:"version"`
+	PiPackage bool   `json:"piPackage,omitempty"`
+	Intent    string `json:"intent"`
+	Version   string `json:"version"`
 }
 
 func packageFingerprint(p packageDeclaration) string {
@@ -14,6 +15,7 @@ func (d *document) packageWithVersion(name string, p packageDeclaration) Package
 	pack := Package{Source: p.Source, SourceRef: p.SourceRef, Plugin: p.Plugin, Entry: p.Entry, Bindings: map[string]Binding{}}
 	if v, ok := d.state.Versions[name]; ok && v.Intent == packageFingerprint(p) {
 		pack.Version = v.Version
+		pack.PiPackage = v.PiPackage
 	} else if legacy, ok := d.legacy[name]; ok && packageFingerprint(packageDeclaration{Source: legacy.Source, SourceRef: legacy.SourceRef, Plugin: legacy.Plugin, Entry: legacy.Entry}) == packageFingerprint(p) {
 		pack.Version = legacy.Version
 	}
@@ -61,7 +63,15 @@ func recordPackageVersions(d *document, r Request, plan *Plan) map[string]packag
 		b := declarationForAdd(r, c)
 		recipe := packageDeclaration{Source: b.Source, SourceRef: b.SourceRef, Plugin: b.Plugin, Entry: b.Entry}
 		if packageFingerprint(recipe) == packageFingerprint(d.intent[c.Name]) {
+			prior := d.packageWithVersion(c.Name, recipe).PiPackage
 			d.putPackageVersion(c.Name, recipe, *version)
+			v := d.state.Versions[c.Name]
+			if c.Target == "" {
+				v.PiPackage = c.piPackage
+			} else {
+				v.PiPackage = prior
+			}
+			d.state.Versions[c.Name] = v
 		}
 	}
 	return d.intent
@@ -71,12 +81,13 @@ func recordPackageVersions(d *document, r Request, plan *Plan) map[string]packag
 func reviewedChanges(changes []Change) any {
 	type reviewedChange struct {
 		Change
+		PiPackage       bool `json:",omitempty"`
 		SourceVersion   *string
 		HerdrLayoutView *herdrLayoutView `json:",omitempty"`
 	}
 	out := make([]reviewedChange, 0, len(changes))
 	for _, c := range changes {
-		out = append(out, reviewedChange{c, c.sourceVersion, c.herdrLayoutView})
+		out = append(out, reviewedChange{c, c.piPackage, c.sourceVersion, c.herdrLayoutView})
 	}
 	return out
 }

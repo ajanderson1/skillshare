@@ -288,12 +288,11 @@ export function piPackageTest(inventory: PluginInventory | undefined) {
     const pack = inventory?.packages[name];
     if (!pack) return false;
     const bound = Object.entries(pack.bindings);
+    if (bound.length === 0) return pack.piPackage === true;
     return (
-      (!pack.source || npm(pack.source)) &&
-      bound.length > 0 &&
       bound.every(
         ([target, b]) =>
-          (piTargets.has(target) && !b?.source) ||
+          piTargets.has(target) ||
           (ompTarget(inventory?.targetDefinitions, target) && npm(b?.source)),
       )
     );
